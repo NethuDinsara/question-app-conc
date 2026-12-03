@@ -3,69 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thread Lanes · Concurrent Programming</title>
-<meta name="description" content="Beginner-friendly interactive revision for Java concurrent programming (6SENG006): lessons, simulators, exam questions with model answers and a timed mock exam.">
+<title>Mock Tests – 6SENG006C.1 Concurrent Programming</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;700&family=Open+Sans:wght@400;600;700&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Serif:wght@400;600&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/bb.css">
 </head>
 <body>
-<div class="shell">
-  <aside class="side" id="side" aria-label="Navigation">
-    <a class="brand" href="#/">
-      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="9" fill="var(--ink)"/><path d="M6 13 H32" stroke="var(--t1)" stroke-width="4" stroke-linecap="round"/><path d="M6 25 H32" stroke="var(--t2)" stroke-width="4" stroke-linecap="round"/><circle cx="19" cy="19" r="4.5" fill="var(--surface)"/></svg>
-      <span><b>Thread Lanes</b><small>Concurrent Programming course</small></span>
-    </a>
-    <nav class="nav-main">
-      <a href="learn.html"><span class="ico">★</span>Learn in one sitting</a>
-      <a href="test.html"><span class="ico">✎</span>Blackboard practice test</a>
-      <a href="#/"><span class="ico">⌂</span>Course home</a>
-      <a href="#/path"><span class="ico">{ }</span>Coding path</a>
-      <a href="#/notebook"><span class="ico">✎</span>Definition notebook</a>
-      <a href="#/sims"><span class="ico">▶</span>Simulators</a>
-      <a href="#/bank"><span class="ico">?</span>Question bank</a>
-      <a href="#/lab"><span class="ico">🐞</span>Code lab</a>
-      <a href="#/exam"><span class="ico">⏱</span>Timed tests</a>
-      <a href="#/cards"><span class="ico">⇄</span>Flashcards</a>
-      <a href="#/cheats"><span class="ico">≡</span>Cheat sheet</a>
-    </nav>
-    <div class="route-title">Lessons 0–18, in order</div>
-    <ol class="route" id="route"></ol>
-  </aside>
-  <div class="main">
-    <header class="topbar">
-      <button class="icon-btn menu" id="menuBtn" aria-label="Open menu">☰</button>
-      <button class="search-btn" id="searchBtn"><span>Search everything…</span><kbd>Ctrl K</kbd></button>
-      <span class="timer muted" id="studyClock">0h 00m studied</span>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5 A6.5 6.5 0 0 1 8 14.5 Z" fill="currentColor"/></svg> Theme</button>
-    </header>
-    <main class="content" id="view"></main>
-  </div>
-</div>
-<div class="overlay" id="overlay" role="dialog" aria-label="Search"><div class="searchbox"><input id="sInput" type="text" placeholder="Search lessons, questions, flashcards, code…" autocomplete="off"><div class="sresults" id="sResults"></div></div></div>
-<div class="bb" id="bb" role="dialog" aria-label="Test"></div>
-<div class="teach" id="teach" role="dialog" aria-label="Teach mode"></div>
-<div class="toast" id="toast" role="status"></div>
-<noscript>This study site needs JavaScript.</noscript>
-<script src="js/content/lesson0.js"></script>
-<script src="js/content/lessons1.js"></script>
-<script src="js/content/lessons2.js"></script>
-<script src="js/content/lessons3.js"></script>
-<script src="js/content/questions1.js"></script>
-<script src="js/content/questions2.js"></script>
-<script src="js/content/questions3.js"></script>
-<script src="js/content/questions4.js"></script>
-<script src="js/content/lab.js"></script>
-<script src="js/content/cards.js"></script>
-<script src="js/content/defs.js"></script>
-<script src="js/content/practice.js"></script>
-<script src="js/content/guided1.js"></script>
-<script src="js/content/guided2.js"></script>
-<script src="js/content/guided3.js"></script>
-<script src="js/app.js"></script>
-<script src="js/viz.js"></script>
-<script src="js/exam.js"></script>
+<div id="app"></div>
+<script src="js/questions1.js"></script>
+<script src="js/questions2.js"></script>
+<script src="js/questions3.js"></script>
+<script src="js/questions4.js"></script>
+<script src="js/bb.js"></script>
 </body>
 </html>
