@@ -53,54 +53,76 @@
     ]
   },
   {
-    "name": "Blackboard screenshot mock (transcribed)",
+    "name": "Blackboard screenshot mock — all 10 answer fields",
     "questions": [
       {
         "n": 1,
-        "marks": 10,
-        "text": "List and explain the six thread states and transitions. Include API calls and examples.",
+        "group": "01",
+        "marks": 4,
+        "text": "List and explain the six thread states in Java and the transitions between them.",
         "answer": "start() creates a new execution thread; run() is an ordinary call. Second start throws IllegalThreadStateException. States: NEW, RUNNABLE, BLOCKED (monitor acquisition), WAITING (untimed wait/join), TIMED_WAITING (sleep/timed wait), TERMINATED."
       },
       {
         "n": 2,
-        "marks": 10,
-        "text": "Describe four forms of synchronized: syntax, lock object, scope and use case. Give two advantages of fine-grained blocks.",
-        "answer": "Instance synchronized method locks this; synchronized(this) locks only the block. Static synchronized method locks ClassName.class; synchronized(ClassName.class) locks the class for a block. Smaller blocks reduce contention and lock holding time."
+        "group": "01",
+        "marks": 6,
+        "text": "Include API calls that trigger each transition and one example situation per state.",
+        "answer": "NEW: new Thread(); RUNNABLE: start(); BLOCKED: attempting to enter an occupied synchronized monitor; WAITING: wait() or join(); TIMED_WAITING: sleep(ms) or timed wait/join; TERMINATED: run() returns or throws. A notified waiter must reacquire its monitor."
       },
       {
         "n": 3,
-        "marks": 10,
-        "text": "Compare counting semaphore, binary semaphore and ReentrantLock/Monitor: concept, ownership, fairness, blocking, use case and limitations.",
-        "answer": "Counting semaphore: N permits, no ownership. Binary: one permit by convention, no ownership. ReentrantLock: exclusive owner, explicit unlock, optional fairness. Monitor: intrinsic lock, automatic release, no fairness option. Semaphore acquire/release/tryAcquire; never release an unacquired permit."
+        "group": "02",
+        "marks": 8,
+        "text": "Describe the four forms of synchronized in Java with syntax, lock object, scope, and use case for each.",
+        "answer": "Instance synchronized method locks this; synchronized(this) locks only the block. Static synchronized method locks ClassName.class; synchronized(ClassName.class) locks the class for a block. Smaller blocks reduce contention and lock holding time."
       },
       {
         "n": 4,
-        "marks": 10,
-        "text": "Explain Executor Framework architecture: Executor, ExecutorService, ThreadPoolExecutor, Executors and three benefits.",
-        "answer": "Executor: execute. ExecutorService: submit, Future, shutdown. ThreadPoolExecutor: workers, queue, sizing and rejection. Executors: factories. Benefits: reuse, resource control, lifecycle management."
+        "group": "02",
+        "marks": 2,
+        "text": "Add two advantages of fine-grained synchronized blocks over synchronized methods.",
+        "answer": "Shorter lock holding time and less unnecessary contention; independent resources can use different locks."
       },
       {
         "n": 5,
-        "marks": 15,
-        "text": "Design a multi-slot mailbox with ReentrantLock, notFull and notEmpty. Ensure natural termination when all producers finish. Label thread states.",
-        "answer": "Use the closing channel pattern below; track remaining producers and call producerDone in finally. Last producer sets closed and signals all. Consumers drain then exit. BLOCKED is intrinsic monitor contention, WAITING is untimed await, TIMED_WAITING timed await, TERMINATED run ends.\nboolean send(String m)throws InterruptedException{\n Objects.requireNonNull(m);lock.lockInterruptibly();try{while(buffer.size()==3&&!closed)notFull.await();if(closed)return false;buffer.addLast(m);notEmpty.signal();return true;}finally{lock.unlock();}}\nOptional<String> receive()throws InterruptedException{lock.lockInterruptibly();try{while(buffer.isEmpty()&&!closed)notEmpty.await();if(buffer.isEmpty())return Optional.empty();String m=buffer.removeFirst();notFull.signal();return Optional.of(m);}finally{lock.unlock();}}\nvoid close(){lock.lock();try{if(!closed){closed=true;notEmpty.signalAll();notFull.signalAll();}}finally{lock.unlock();}}\nInvariant: 0<=size<=3, FIFO, no insertion after closure. Both waiter sets wake. Monitor alternative uses synchronized, while/wait, notifyAll. Test blocked sender returns false and queued messages drain."
+        "group": "03",
+        "marks": 10,
+        "text": "Compare Counting Semaphore, Binary Semaphore, and ReentrantLock/Monitor under the following headings:\nconcept, ownership, fairness, blocking behaviour, typical use case, and limitations.",
+        "answer": "Counting semaphore: N permits, no ownership. Binary: one permit by convention, no ownership. ReentrantLock: exclusive owner, explicit unlock, optional fairness. Monitor: intrinsic lock, automatic release, no fairness option. Semaphore acquire/release/tryAcquire; never release an unacquired permit."
       },
       {
         "n": 6,
-        "marks": 15,
-        "text": "Implement cinema booking with binary Semaphore, timeout and fairness.",
-        "answer": "Semaphore sem=new Semaphore(1,true); int seats=20;\nboolean book(int n)throws InterruptedException{if(n<=0)return false;if(!sem.tryAcquire(2,TimeUnit.SECONDS))return false;try{if(seats<n){System.out.println(\"FAILED - insufficient seats\");return false;}seats-=n;return true;}finally{sem.release();}}\nFairness favours queued acquisition, not completion order."
+        "group": "04",
+        "marks": 10,
+        "text": "Explain the architecture and purpose of the Java Executor Framework.\nInclude the roles of Executor, ExecutorService, ThreadPoolExecutor, and Executors class, plus three benefits over manual thread creation.",
+        "answer": "Executor: execute. ExecutorService: submit, Future, shutdown. ThreadPoolExecutor: workers, queue, sizing and rejection. Executors: factories. Benefits: reuse, resource control, lifecycle management."
       },
       {
         "n": 7,
+        "group": "05",
         "marks": 15,
-        "text": "ThreadPoolExecutor: core 2, maximum 4, queue 2, keep-alive 5 seconds. Submit six tasks and explain allocation.",
-        "answer": "ThreadPoolExecutor pool=new ThreadPoolExecutor(2,4,5,TimeUnit.SECONDS,new ArrayBlockingQueue<>(2));\nfor(int i=1;i<=6;i++){int id=i;pool.execute(()->System.out.println(id));}pool.shutdown();\nIf saturated: first two start, next two queue, last two start extra workers. No rejection until seventh; actual allocation depends on completion."
+        "text": "Design a multi-slot mailbox class using ReentrantLock and two Condition variables (notFull, notEmpty).\nWrite the put() and take() methods ensuring natural termination when all producers finish.\nLabel where each thread enters BLOCKED, WAITING, TIMED_WAITING, and TERMINATED states.",
+        "answer": "Use the closing channel pattern below; track remaining producers and call producerDone in finally. Last producer sets closed and signals all. Consumers drain then exit. BLOCKED is intrinsic monitor contention, WAITING is untimed await, TIMED_WAITING timed await, TERMINATED run ends.\nboolean send(String m)throws InterruptedException{\n Objects.requireNonNull(m);lock.lockInterruptibly();try{while(buffer.size()==3&&!closed)notFull.await();if(closed)return false;buffer.addLast(m);notEmpty.signal();return true;}finally{lock.unlock();}}\nOptional<String> receive()throws InterruptedException{lock.lockInterruptibly();try{while(buffer.isEmpty()&&!closed)notEmpty.await();if(buffer.isEmpty())return Optional.empty();String m=buffer.removeFirst();notFull.signal();return Optional.of(m);}finally{lock.unlock();}}\nvoid close(){lock.lock();try{if(!closed){closed=true;notEmpty.signalAll();notFull.signalAll();}}finally{lock.unlock();}}\nInvariant: 0<=size<=3, FIFO, no insertion after closure. Both waiter sets wake. Monitor alternative uses synchronized, while/wait, notifyAll. Test blocked sender returns false and queued messages drain."
       },
       {
         "n": 8,
+        "group": "06",
         "marks": 15,
-        "text": "Explain why volatile count++ loses updates with 10 threads each incrementing 1000 times. Fix and justify.",
+        "text": "Implement a thread-safe cinema booking system using a binary Semaphore.\nEach customer thread tries to book N seats; if unavailable, prints “FAILED – insufficient seats”.\nAdd timeout handling and show how fairness (true) changes execution order.",
+        "answer": "Semaphore sem=new Semaphore(1,true); int seats=20;\nboolean book(int n)throws InterruptedException{if(n<=0)return false;if(!sem.tryAcquire(2,TimeUnit.SECONDS))return false;try{if(seats<n){System.out.println(\"FAILED - insufficient seats\");return false;}seats-=n;return true;}finally{sem.release();}}\nFairness favours queued acquisition, not completion order."
+      },
+      {
+        "n": 9,
+        "group": "07",
+        "marks": 15,
+        "text": "Write a Java program using a ThreadPoolExecutor with\ncorePoolSize = 2, maxPoolSize = 4, queueCapacity = 2, and keepAliveTime = 5 s.\nSubmit 6 tasks printing their names.\nPredict and justify which tasks execute immediately and which queue or reject depending on the order.",
+        "answer": "ThreadPoolExecutor pool=new ThreadPoolExecutor(2,4,5,TimeUnit.SECONDS,new ArrayBlockingQueue<>(2));\nfor(int i=1;i<=6;i++){int id=i;pool.execute(()->System.out.println(id));}pool.shutdown();\nIf saturated: first two start, next two queue, last two start extra workers. No rejection until seventh; actual allocation depends on completion."
+      },
+      {
+        "n": 10,
+        "group": "08",
+        "marks": 15,
+        "text": "Given a Counter class with volatile int count and increment() doing count++,\nexplain why output is inconsistent when 10 threads × 1000 iterations run.\nFix the code using the most efficient synchronization mechanism and justify your choice.\nShow expected output range before and after fix.",
         "answer": "AtomicInteger count=new AtomicInteger();\nvoid increment(){count.incrementAndGet();}\nvolatile gives visibility not atomicity. After all join, count=10000."
       }
     ]
@@ -116,9 +138,10 @@
       },
       {
         "n": 2,
-        "text": "[6 marks]\n[TOTAL 10]",
-        "marks": 10,
-        "answer": "Missing in source."
+        "text": "Question 2: No question wording is present in the source.",
+        "marks": 0,
+        "answer": "Missing in source.",
+        "unavailable": true
       },
       {
         "n": 3,
@@ -134,9 +157,9 @@
       },
       {
         "n": 5,
-        "text": "Explain the concept of thread synchronization in Java. Provide an example code snippet demonstrating the use of synchronization to avoid race conditions. As part of your explanation, modify the Counter class so it’s increment() method is synchronized: \n\n[5 marks]\n\n[TOTAL 15]",
-        "marks": 15,
-        "answer": "synchronized void increment(){count++;}"
+        "text": "Explain the concept of thread synchronization in Java. Provide an example code snippet demonstrating the use of synchronization to avoid race conditions. As part of your explanation, modify the Counter class so it’s increment() method is synchronized: \n\n[5 marks]\n\n[TOTAL 15]\nOriginal code:\nclass Counter {\n private int count = 0;\n public void increment() { count++; }\n}",
+        "marks": 5,
+        "answer": "Use public synchronized void increment() { count++; } to make the read-modify-write atomic for threads sharing this Counter."
       },
       {
         "n": 6,
@@ -169,9 +192,10 @@
       },
       {
         "n": 2,
-        "text": "Excluded",
-        "marks": 10,
-        "answer": "Excluded in source."
+        "text": "Question 2: Explicitly excluded in the source.",
+        "marks": 0,
+        "answer": "Excluded in source.",
+        "unavailable": true
       },
       {
         "n": 3,
@@ -187,8 +211,8 @@
       },
       {
         "n": 5,
-        "text": "The following FSP program SYSTEM models two processes Successor and Predecessor sharing a Counter. \n5A excluded\n\nb) Explain the concept of thread synchronization in Java. Provide an example code snippet demonstrating the use of synchronization to avoid race conditions. As part of your explanation modify the appropriate BankAccount class method should be synchronized:  \n \n[5 marks] \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n[TOTAL 15]",
-        "marks": 15,
+        "text": "The following FSP program SYSTEM models two processes Successor and Predecessor sharing a Counter. \n5A excluded\n\nb) Explain the concept of thread synchronization in Java. Provide an example code snippet demonstrating the use of synchronization to avoid race conditions. As part of your explanation modify the appropriate BankAccount class method should be synchronized:  \n \n[5 marks] \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n[TOTAL 15]\nOriginal code (including original +=):\nclass BankAccount { \n    private int balance;     public BankAccount(int initialBalance) {         this.balance = initialBalance; \n    } \n    public void withdraw(int amount) {         balance+= amount; \n    } \n    public int getBalance() {         return balance; \n    } \n} ",
+        "marks": 5,
         "answer": "Synchronize withdraw and getBalance on same monitor. Source uses += for withdraw; normally use -=.\nclass BankAccount {\n final String accountNumber; private double balance;\n BankAccount(String n,double b){accountNumber=n;balance=b;}\n synchronized boolean deposit(double a){if(!(a>0)||!Double.isFinite(a))return false;balance+=a;System.out.println(\"Deposited \"+a);return true;}\n synchronized boolean withdraw(double a){if(!(a>0)||a>balance){System.out.println(\"Failed\");return false;}balance-=a;System.out.println(\"Withdrawn \"+a);return true;}\n synchronized double getBalance(){return balance;}\n}"
       },
       {
