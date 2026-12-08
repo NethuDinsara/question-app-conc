@@ -1,0 +1,267 @@
+[
+  {
+    "name": "2025/26 practice",
+    "questions": [
+      {
+        "n": 1,
+        "text": "a) Explain the difference between calling start() and run() methods on a Thread object. What happens if you call start() twice on the same thread object?\t\t (4 marks)\nb) Describe the six thread states in Java and provide TWO specific events that cause a thread to transition from RUNNABLE to WAITING state. \t\t\t\t\t (6 marks)",
+        "marks": 10,
+        "answer": "start() creates a new execution thread; run() is an ordinary call. Second start throws IllegalThreadStateException. States: NEW, RUNNABLE, BLOCKED (monitor acquisition), WAITING (untimed wait/join), TIMED_WAITING (sleep/timed wait), TERMINATED."
+      },
+      {
+        "n": 2,
+        "text": "a) What is a race condition? Explain with a simple example involving a shared counter variable accessed by two threads.\t\t\t\t\t\t\t\t (4 marks)\nb) Explain why you should ALWAYS use while loop instead of if statement when checking conditions with wait(). Provide a code snippet demonstrating the correct usage.    (6 marks)",
+        "marks": 10,
+        "answer": "count++ reads, increments and writes; two readers can overwrite each other. Use synchronized or AtomicInteger. while(queue.isEmpty()) wait(); rechecks after spurious wakeups or another consumer taking the item."
+      },
+      {
+        "n": 3,
+        "text": "a) Explain THREE specific problems that occur when creating a new thread for every task in a web server handling 10,000 concurrent requests. Include actual resource consumption numbers. \t\t\t\t\t\t\t\t\t\t(6 marks)\nb) Compare newFixedThreadPool(n) and newCachedThreadPool(). When would you use each one?\t\t\t\t\t\t\t\t\t           (4 marks)",
+        "marks": 10,
+        "answer": "10,000 platform threads with assumed 1 MiB stack reserve about 9.77 GiB address space, plus scheduling overhead and OS limits. Fixed pools bound worker count; cached pools reuse idle threads but may grow without bound."
+      },
+      {
+        "n": 4,
+        "text": "a) Explain the difference between a counting semaphore and a binary semaphore. Provide a real-world scenario where each would be appropriate. \t\t\t\t(5 marks)\nb) In the Producer-Consumer problem using three semaphores (empty, full, mutex), explain why the order of acquiring semaphores matters. What deadlock scenario could occur if you acquire mutex before empty/full semaphores? \t\t\t\t\t(5 marks)\nshowing producer and consumer both blocking\n\nSECTION B (60 Marks)",
+        "marks": 10,
+        "answer": "Binary semaphore has one permit by convention; counting has N. Producer acquires empty then mutex; consumer full then mutex. Acquiring mutex first can prevent the other party from freeing space or adding an item."
+      },
+      {
+        "n": 5,
+        "text": "Implement a thread-safe BankAccount class with the following requirements:\nPrivate fields: accountNumber (String), balance (double)\nConstructor: BankAccount(String accountNumber, double initialBalance)\nMethods:\ndeposit(double amount) - adds amount to balance, returns true if successful\nwithdraw(double amount) - subtracts amount if sufficient balance, returns true if successful, false if insufficient funds\ngetBalance() - returns current balance\nRequirements:\nUse appropriate synchronization to prevent race conditions\nValidate that amounts are positive\nPrint appropriate messages for each operation\nWrite proper Java code with correct syntax\nSample Usage:\nBankAccount account = new BankAccount(\"ACC001\", 1000.0);\n// Thread 1: account.deposit(500.0);\n// Thread 2: account.withdraw(300.0);\n\t\t\t\t\t\t\t\t    (15 marks)",
+        "marks": 15,
+        "answer": "class BankAccount {\n final String accountNumber; private double balance;\n BankAccount(String n,double b){accountNumber=n;balance=b;}\n synchronized boolean deposit(double a){if(!(a>0)||!Double.isFinite(a))return false;balance+=a;System.out.println(\"Deposited \"+a);return true;}\n synchronized boolean withdraw(double a){if(!(a>0)||a>balance){System.out.println(\"Failed\");return false;}balance-=a;System.out.println(\"Withdrawn \"+a);return true;}\n synchronized double getBalance(){return balance;}\n}"
+      },
+      {
+        "n": 6,
+        "text": "Implement a simplified Producer-Consumer solution using wait() and notifyAll():\nCreate a SharedBuffer class with:\nPrivate Integer slot (single slot buffer)\nPrivate boolean available flag\nMethod put(int value) - waits if buffer is full, then adds value\nMethod take() - waits if buffer is empty, then returns and removes value    (10 marks)\nThen create:\nProducer class (Runnable) that puts values 1 to 5\nConsumer class (Runnable) that takes 5 values                                              (5 marks)\nRequirements:\nUse synchronized methods\nUse while loops with wait()\nUse notifyAll() to wake waiting threads\nInclude proper InterruptedException handling",
+        "marks": 15,
+        "answer": "class SharedBuffer {\n Integer slot; boolean available;\n synchronized void put(int v)throws InterruptedException{while(available)wait();slot=v;available=true;notifyAll();}\n synchronized int take()throws InterruptedException{while(!available)wait();int v=slot;slot=null;available=false;notifyAll();return v;}\n}\nclass Producer implements Runnable{final SharedBuffer b;Producer(SharedBuffer b){this.b=b;}public void run(){try{for(int i=1;i<=5;i++)b.put(i);}catch(InterruptedException e){Thread.currentThread().interrupt();}}}\nclass Consumer implements Runnable{final SharedBuffer b;Consumer(SharedBuffer b){this.b=b;}public void run(){try{for(int i=0;i<5;i++)System.out.println(b.take());}catch(InterruptedException e){Thread.currentThread().interrupt();}}}"
+      },
+      {
+        "n": 7,
+        "text": "Implement a DatabaseConnectionPool class using Semaphore:\nRequirements:\nConstructor: DatabaseConnectionPool(int maxConnections)\nMethod Connection getConnection(long timeoutMs) - acquires connection with timeout, returns null if timeout\nMethod releaseConnection(Connection conn) - returns connection to pool\nUse Semaphore with fair policy\nUse tryAcquire() with timeout\nDemonstrate proper usage with try-finally                                                    (10 marks)\nThen write a Worker class (Runnable) that:\nAttempts to get a connection with 5-second timeout\nSimulates database query (Thread.sleep)\nProperly releases connection in finally block\nHandles timeout scenario with appropriate message\t\t\t\t(5 marks)",
+        "marks": 15,
+        "answer": "// Simulated Connection type; each loan returned exactly once.\nclass Connection{}\nclass DatabaseConnectionPool{\n final Semaphore sem; final Queue<Connection> free=new ConcurrentLinkedQueue<>();\n DatabaseConnectionPool(int n){sem=new Semaphore(n,true);for(int i=0;i<n;i++)free.add(new Connection());}\n Connection getConnection(long ms)throws InterruptedException{return sem.tryAcquire(ms,TimeUnit.MILLISECONDS)?free.remove():null;}\n void releaseConnection(Connection c){free.add(c);sem.release();}\n}\nclass Worker implements Runnable{final DatabaseConnectionPool p;Worker(DatabaseConnectionPool p){this.p=p;}public void run(){Connection c=null;try{c=p.getConnection(5000);if(c==null){System.out.println(\"Timeout\");return;}Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}finally{if(c!=null)p.releaseConnection(c);}}}"
+      },
+      {
+        "n": 8,
+        "text": "Design and implement a data processing system using an appropriate thread pool:\nScenario: You have 100 data files to process. Each file takes 2 seconds to process. Processing is CPU-intensive.\nRequirements:\na) Choose and justify the appropriate thread pool type (Fixed/Cached/Single/Scheduled). Explain why you chose it and what parameters you'd use. (5 marks)\nb) Implement the solution: (10 marks)\nCreate a FileProcessor class (Callable) that:\nTakes a filename in constructor\nSimulates processing with Thread.sleep(2000)\nReturns \"Processed: [filename]\"\nWrite main method that:\nCreates appropriate ExecutorService\nSubmits 100 FileProcessor tasks\nCollects all results using Future objects\nPrints total processing time\nProperly shuts down executor",
+        "marks": 15,
+        "answer": "class FileProcessor implements Callable<String>{final String name;FileProcessor(String n){name=n;}public String call()throws Exception{Thread.sleep(2000);return \"Processed: \"+name;}}\n// main throws Exception\nExecutorService pool=Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());\nlong start=System.nanoTime();List<Future<String>> results=new ArrayList<>();\ntry{for(int i=1;i<=100;i++)results.add(pool.submit(new FileProcessor(\"File\"+i)));for(var f:results)System.out.println(f.get());System.out.println((System.nanoTime()-start)/1e9);}finally{pool.shutdown();}\nFixed pool limits CPU contention; sleep only simulates work.\n"
+      }
+    ]
+  },
+  {
+    "name": "Blackboard screenshot mock (transcribed)",
+    "questions": [
+      {
+        "n": 1,
+        "marks": 10,
+        "text": "List and explain the six thread states and transitions. Include API calls and examples.",
+        "answer": "start() creates a new execution thread; run() is an ordinary call. Second start throws IllegalThreadStateException. States: NEW, RUNNABLE, BLOCKED (monitor acquisition), WAITING (untimed wait/join), TIMED_WAITING (sleep/timed wait), TERMINATED."
+      },
+      {
+        "n": 2,
+        "marks": 10,
+        "text": "Describe four forms of synchronized: syntax, lock object, scope and use case. Give two advantages of fine-grained blocks.",
+        "answer": "Instance synchronized method locks this; synchronized(this) locks only the block. Static synchronized method locks ClassName.class; synchronized(ClassName.class) locks the class for a block. Smaller blocks reduce contention and lock holding time."
+      },
+      {
+        "n": 3,
+        "marks": 10,
+        "text": "Compare counting semaphore, binary semaphore and ReentrantLock/Monitor: concept, ownership, fairness, blocking, use case and limitations.",
+        "answer": "Counting semaphore: N permits, no ownership. Binary: one permit by convention, no ownership. ReentrantLock: exclusive owner, explicit unlock, optional fairness. Monitor: intrinsic lock, automatic release, no fairness option. Semaphore acquire/release/tryAcquire; never release an unacquired permit."
+      },
+      {
+        "n": 4,
+        "marks": 10,
+        "text": "Explain Executor Framework architecture: Executor, ExecutorService, ThreadPoolExecutor, Executors and three benefits.",
+        "answer": "Executor: execute. ExecutorService: submit, Future, shutdown. ThreadPoolExecutor: workers, queue, sizing and rejection. Executors: factories. Benefits: reuse, resource control, lifecycle management."
+      },
+      {
+        "n": 5,
+        "marks": 15,
+        "text": "Design a multi-slot mailbox with ReentrantLock, notFull and notEmpty. Ensure natural termination when all producers finish. Label thread states.",
+        "answer": "Use the closing channel pattern below; track remaining producers and call producerDone in finally. Last producer sets closed and signals all. Consumers drain then exit. BLOCKED is intrinsic monitor contention, WAITING is untimed await, TIMED_WAITING timed await, TERMINATED run ends.\nboolean send(String m)throws InterruptedException{\n Objects.requireNonNull(m);lock.lockInterruptibly();try{while(buffer.size()==3&&!closed)notFull.await();if(closed)return false;buffer.addLast(m);notEmpty.signal();return true;}finally{lock.unlock();}}\nOptional<String> receive()throws InterruptedException{lock.lockInterruptibly();try{while(buffer.isEmpty()&&!closed)notEmpty.await();if(buffer.isEmpty())return Optional.empty();String m=buffer.removeFirst();notFull.signal();return Optional.of(m);}finally{lock.unlock();}}\nvoid close(){lock.lock();try{if(!closed){closed=true;notEmpty.signalAll();notFull.signalAll();}}finally{lock.unlock();}}\nInvariant: 0<=size<=3, FIFO, no insertion after closure. Both waiter sets wake. Monitor alternative uses synchronized, while/wait, notifyAll. Test blocked sender returns false and queued messages drain."
+      },
+      {
+        "n": 6,
+        "marks": 15,
+        "text": "Implement cinema booking with binary Semaphore, timeout and fairness.",
+        "answer": "Semaphore sem=new Semaphore(1,true); int seats=20;\nboolean book(int n)throws InterruptedException{if(n<=0)return false;if(!sem.tryAcquire(2,TimeUnit.SECONDS))return false;try{if(seats<n){System.out.println(\"FAILED - insufficient seats\");return false;}seats-=n;return true;}finally{sem.release();}}\nFairness favours queued acquisition, not completion order."
+      },
+      {
+        "n": 7,
+        "marks": 15,
+        "text": "ThreadPoolExecutor: core 2, maximum 4, queue 2, keep-alive 5 seconds. Submit six tasks and explain allocation.",
+        "answer": "ThreadPoolExecutor pool=new ThreadPoolExecutor(2,4,5,TimeUnit.SECONDS,new ArrayBlockingQueue<>(2));\nfor(int i=1;i<=6;i++){int id=i;pool.execute(()->System.out.println(id));}pool.shutdown();\nIf saturated: first two start, next two queue, last two start extra workers. No rejection until seventh; actual allocation depends on completion."
+      },
+      {
+        "n": 8,
+        "marks": 15,
+        "text": "Explain why volatile count++ loses updates with 10 threads each incrementing 1000 times. Fix and justify.",
+        "answer": "AtomicInteger count=new AtomicInteger();\nvoid increment(){count.incrementAndGet();}\nvolatile gives visibility not atomicity. After all join, count=10000."
+      }
+    ]
+  },
+  {
+    "name": "Westminster 2023 version 1",
+    "questions": [
+      {
+        "n": 1,
+        "text": "Explain what each of the following concurrency concepts mean:\n\t\t\t\t\t\t\t\t\t\t[2 marks each]\nprocess\nsynchronous action\ndeterminism\ninterference\nDeadlock\n\n[TOTAL 10]",
+        "marks": 10,
+        "answer": "Process: program in execution. Synchronous action: caller waits. Determinism: same observable result. Interference: conflicting operations. Deadlock: indefinite mutual waiting."
+      },
+      {
+        "n": 2,
+        "text": "[6 marks]\n[TOTAL 10]",
+        "marks": 10,
+        "answer": "Missing in source."
+      },
+      {
+        "n": 3,
+        "text": "Under what cricumstances would you choose to implement the Runnable interface or extends the Thread class in Java?\t[4 marks]\n\nAssume a novice Java concurrent programmer has created three Java threads called manager, worker_1 and worker_2, the programmer then writes the following code to get them to execute concurrently:\nmanager.run() ;\nworker_1.run() ;\nworker_2.run();\n\tExplain why this would not work and give the correct code to do this.\n\t\t             [6 marks]\n[TOTAL 10]",
+        "marks": 10,
+        "answer": "Runnable separates task and thread and allows other inheritance. Extend Thread to customize thread behavior. Replace run() calls with manager.start(); worker_1.start(); worker_2.start();"
+      },
+      {
+        "n": 4,
+        "text": "With reference to Dijkstra’s semaphore concurrent programming mechanism. Explain the differences between a mutex, a binary semaphore and a\n\tgeneral semaphore.\t[3 marks]\n\nDescribe the operations that can be carried out on a semaphore.\t[7 marks]\n[TOTAL 10]",
+        "marks": 10,
+        "answer": "Counting semaphore: N permits, no ownership. Binary: one permit by convention, no ownership. ReentrantLock: exclusive owner, explicit unlock, optional fairness. Monitor: intrinsic lock, automatic release, no fairness option. Semaphore acquire/release/tryAcquire; never release an unacquired permit."
+      },
+      {
+        "n": 5,
+        "text": "Explain the concept of thread synchronization in Java. Provide an example code snippet demonstrating the use of synchronization to avoid race conditions. As part of your explanation, modify the Counter class so it’s increment() method is synchronized: \n\n[5 marks]\n\n[TOTAL 15]",
+        "marks": 15,
+        "answer": "synchronized void increment(){count++;}"
+      },
+      {
+        "n": 6,
+        "text": "Explain the following Java concepts be sure to include in your explanation their usage:\nThread Priority\n                                                                                                                                             [5 marks]\nDaemon Threads\n\t\t[5 marks]\nThread Group\n \t\t\t\t\t\t\t\t\t\t\t     [5 marks]\n[TOTAL 15]",
+        "marks": 15,
+        "answer": "Priority 1–10, normally 5, scheduling hint only. Daemon: JVM may exit when only daemon threads remain; setDaemon(true) before start. ThreadGroup: legacy platform-thread grouping."
+      },
+      {
+        "n": 7,
+        "text": "Explain what happens in the following states of a Thread life cycle: \n\t\t\t\t\t\t\t\t\t[2.5 Marks each]\nNew \nRunnable\nBlocked\nWaiting\nTimed Waiting\nTerminated\n \n[TOTAL 15]",
+        "marks": 15,
+        "answer": "start() creates a new execution thread; run() is an ordinary call. Second start throws IllegalThreadStateException. States: NEW, RUNNABLE, BLOCKED (monitor acquisition), WAITING (untimed wait/join), TIMED_WAITING (sleep/timed wait), TERMINATED."
+      },
+      {
+        "n": 8,
+        "text": "Describe the Readers and Writers problem, and explain the concurrency\n\tissues that must be solved.\n\t\t[6 marks]\n\nExplain the difference between wait(), notify(), and notifyAll() methods in Java concurrency. When and why would you use each of these methods?\n\n\t\t[9 marks]\n\n[TOTAL 15]",
+        "marks": 15,
+        "answer": "Multiple readers may coexist, writers require exclusive access. Avoid races and starvation. wait releases monitor; notify wakes one arbitrary waiter; notifyAll wakes all. Own monitor and recheck predicates in while."
+      }
+    ]
+  },
+  {
+    "name": "Westminster 2023 version 2",
+    "questions": [
+      {
+        "n": 1,
+        "text": "Explain what each of the following concurrency concepts mean: \t[2 marks each] \nSub-process \nDeadlock \nRace Condition \ninterference \nstarvation \n[TOTAL 10]",
+        "marks": 10,
+        "answer": "Sub-process: child process. Deadlock: indefinite mutual waiting. Race: correctness depends on ordering. Interference: conflicting operations. Starvation: repeated denial."
+      },
+      {
+        "n": 2,
+        "text": "Excluded",
+        "marks": 10,
+        "answer": "Excluded in source."
+      },
+      {
+        "n": 3,
+        "text": "Under what cricumstances would you choose to implement the Runnable interface or extends the Thread class in Java? [4 marks] \n \nAssume a novice Java concurrent programmer has created three Java threads called manager, worker_1 and worker_2, the programmer then writes the following code to get them to execute concurrently: \nmanager.run() ; worker_1.run() ; worker_2.run(); \n\t \tExplain why this would not work and give the correct code to do this. \n\t \t \t             [6 marks] \n[TOTAL 10]",
+        "marks": 10,
+        "answer": "Runnable separates task and thread and allows other inheritance. Extend Thread to customize thread behavior. Replace run() calls with manager.start(); worker_1.start(); worker_2.start();"
+      },
+      {
+        "n": 4,
+        "text": "(a) \tExplain the concept of a Monitor. \n\t \t \t[6 marks] \n \n\t(b) \tDescribe the operations that can be carried out on a semaphore. \t[7 marks] \n[TOTAL 10]",
+        "marks": 10,
+        "answer": "Counting semaphore: N permits, no ownership. Binary: one permit by convention, no ownership. ReentrantLock: exclusive owner, explicit unlock, optional fairness. Monitor: intrinsic lock, automatic release, no fairness option. Semaphore acquire/release/tryAcquire; never release an unacquired permit."
+      },
+      {
+        "n": 5,
+        "text": "The following FSP program SYSTEM models two processes Successor and Predecessor sharing a Counter. \n5A excluded\n\nb) Explain the concept of thread synchronization in Java. Provide an example code snippet demonstrating the use of synchronization to avoid race conditions. As part of your explanation modify the appropriate BankAccount class method should be synchronized:  \n \n[5 marks] \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n[TOTAL 15]",
+        "marks": 15,
+        "answer": "Synchronize withdraw and getBalance on same monitor. Source uses += for withdraw; normally use -=.\nclass BankAccount {\n final String accountNumber; private double balance;\n BankAccount(String n,double b){accountNumber=n;balance=b;}\n synchronized boolean deposit(double a){if(!(a>0)||!Double.isFinite(a))return false;balance+=a;System.out.println(\"Deposited \"+a);return true;}\n synchronized boolean withdraw(double a){if(!(a>0)||a>balance){System.out.println(\"Failed\");return false;}balance-=a;System.out.println(\"Withdrawn \"+a);return true;}\n synchronized double getBalance(){return balance;}\n}"
+      },
+      {
+        "n": 6,
+        "text": "Explain the following Java concepts be sure to include in your explanation their usage: \nThread Priority \nmarks] \nDaemon Threads \nmarks] \nThread Group \n[TOTAL 15]",
+        "marks": 15,
+        "answer": "Priority 1–10, normally 5, scheduling hint only. Daemon: JVM may exit when only daemon threads remain; setDaemon(true) before start. ThreadGroup: legacy platform-thread grouping."
+      },
+      {
+        "n": 7,
+        "text": "(a) \tDescribe the Readers and Writers problem, and explain the concurrency  \tissues that must be solved. \n\t \t \t[6 marks] \n \n(b) Explain the difference between wait(), notify(), and notifyAll() methods in Java concurrency. When and why would you use each of these methods? \n \n \n\t \t \t[9 marks] \n \n \n[TOTAL 15]",
+        "marks": 15,
+        "answer": "Multiple readers may coexist, writers require exclusive access. Avoid races and starvation. wait releases monitor; notify wakes one arbitrary waiter; notifyAll wakes all. Own monitor and recheck predicates in while."
+      },
+      {
+        "n": 8,
+        "text": "Consider a scenario where a web server needs to handle incoming requests. The server has a limited number of worker threads available to process these requests. To manage the concurrency and prevent overload use semaphores to control access to the worker server threads. WebServer [6 Marks], RequestHandler [6 \n\tMarks] and Main classes [3 Marks]    \t \t \t \t \t \t \n\n[TOTAL 15]  \n \n \n \n \n \n \n \n \n \n \n \n \nAppendix A \nThis appendix contains the Java code for an integer variable class. \n \nEND OF THE IN-CLASS TEST PAPER",
+        "marks": 15,
+        "answer": "Use a counting Semaphore for worker slots. acquire before try, release in finally. RequestHandler implements Runnable and calls server.handle; main starts handlers."
+      }
+    ]
+  },
+  {
+    "name": "Advanced concurrency mock",
+    "questions": [
+      {
+        "n": 1,
+        "marks": 10,
+        "text": "Managing subscriptions concurrently\n\nAn event router stores a list of subscribers for each topic. The following rules apply:\n  A subscriber can appear only once per topic (using equals).\n  Different topics may be changed at the same time. Remove a topic entry when its list\n  becomes empty.\n  All subscription changes use the methods below. Callers cannot access the lists directly.\n\n final ConcurrentHashMap<String, CopyOnWriteArrayList<Consumer<String>>> routes\n     = new ConcurrentHashMap<>();\n\n void add(String topic, Consumer<String> c) {\n     routes.computeIfAbsent(topic,\n         k -> new CopyOnWriteArrayList<>()).addIfAbsent(c);\n }\n\n void remove(String topic, Consumer<String> c) {\n     var list = routes.get(topic);\n     if (list != null) {\n         list.remove(c);\n         if (list.isEmpty()) routes.remove(topic, list);\n     }\n }\n\n\n(a) [4 marks] Show a possible order of thread execution in which add finishes normally but\nthe subscription is lost. Explain why thread-safe collections do not make the entire operation\natomic.\n\n(b) [4 marks] Rewrite add and remove. Changes to one topic must be atomic, including\ncreating or removing its map entry. Use the existing map and list types. Assume all\narguments are non-null.\n\n(c) [2 marks] Describe how to deliver an event using a stable snapshot of listeners. Do not\nrun callbacks inside map remapping functions. One failing callback must not stop the others.\nExplain which concurrent subscription changes the delivery may see.",
+        "answer": "Add obtains old list; remove deletes last subscriber and mapping; add inserts into detached list.\nvoid add(String t,Consumer<String> c){routes.compute(t,(k,l)->{if(l==null)l=new CopyOnWriteArrayList<>();l.addIfAbsent(c);return l;});}\nvoid remove(String t,Consumer<String> c){routes.computeIfPresent(t,(k,l)->{l.remove(c);return l.isEmpty()?null:l;});}\nIterate a snapshot outside remapping, catch callback RuntimeExceptions individually."
+      },
+      {
+        "n": 2,
+        "marks": 10,
+        "text": "Nested tasks and executor shutdown\n\nA service creates a single-thread executor with a non-daemon platform thread. Assume the\nparent task starts, childWork() finishes if it gets a chance to run, and no other tasks are\nsubmitted.\n\f ExecutorService pool = Executors.newSingleThreadExecutor();\n Future<?> parent = pool.submit(() -> {\n     Future<Integer> child = pool.submit(() -> childWork());\n     try { record(child.get()); }\n     catch (InterruptedException e) { log(e); }\n     catch (ExecutionException e) { log(e); }\n });\n\n // Later, an external coordinator calls:\n pool.shutdown();\n\n\n(a) [4 marks] Trace the execution when the child task is submitted successfully before\nshutdown. Identify why progress stops. Then explain the different failure that can occur if\nshutdown happens before the child is submitted.\n\n(b) [4 marks] Suggest a design that prevents the parent task from blocking the child task\nindefinitely. Do not rely on thread priority or ThreadGroup. Explain:\n  How the coordinator shuts down the service within a limited waiting time.\n  How cancellation is passed to dependent tasks.\n  How to confirm that recording succeeded, rather than only that a task ended.\n(c) [2 marks] Explain why using a daemon worker or replacing the executor with virtual\nthreads does not, on its own, guarantee successful recording. State one result that a test\nshould check.",
+        "answer": "Parent occupies sole worker; child queues; parent waits forever. After shutdown submit rejects. Execute child directly or coordinate externally; track futures and cancel dependents; shutdown, bounded awaitTermination, shutdownNow if necessary. Confirm get() and recording status. Daemon/virtual threads alone do not guarantee recording. Assert recording exactly once."
+      },
+      {
+        "n": 3,
+        "marks": 10,
+        "text": "Exchanging data and validating it together\n\nTwo scientific workers process data in repeated rounds (epochs). In each round, each worker\ncreates a mutable sample list, exchanges a defensive copy with its partner and validates the\nreceived list.\n  A round may be committed (finalised) only if both validations succeed.\n  Neither worker may start the next round until the current round has been committed.\n  The coordinator may cancel either worker. Exchange, validation and commit may fail.\n  Assume validation and commit finish or throw an exception in finite time.\n\n(a) [3 marks] Show a possible execution in which the Exchanger completes successfully but\nboth validations have not succeeded. Explain what can go wrong if each worker commits\nimmediately after its own validation.\n(b) [5 marks] Design a protocol using a timed Exchanger and a two-party CyclicBarrier. Use\na barrier action to commit exactly once per successful round. Explain how the protocol\nhandles:\n  Exchange timeout and validation failure.\n  Interruption and a broken barrier.\n  An exception thrown by the commit action.\nNeither worker may retry a failed round or move to the next round if coordination fails. Full\nJava code is not required.\n(c) [2 marks] Compare a single CountDownLatch and a Phaser as alternatives for\ncoordinating repeated validation rounds. State one test assertion that detects a commit that\noccurs too early or more than once.",
+        "answer": "Exchange does not imply validation. Both exchange defensive copies with timeout, validate, then timed barrier await. Barrier action commits once. Shared failure flag, coordinated cancellation and interrupt peer on failure; no retry. Timeout/interruption breaks barrier; commit exception breaks barrier. Coordinate failure and commit decision. Latch one-shot; Phaser reusable/dynamic. Assert both validations precede one commit."
+      },
+      {
+        "n": 4,
+        "marks": 15,
+        "text": "Closing a bounded message channel\n\nMultiple publishers and consumers share a channel that stores non-null strings in FIFO order.\nIts capacity is three.\n  send waits while the channel is full and open. It fails once the channel is closed.\n  receive waits while the channel is empty and open. After closure, it receives remaining\n  messages and then returns Optional.empty().\n  Calling close more than once has no additional effect (idempotent). Protect all shared\n  state using the given lock.\n\n final ReentrantLock lock = new ReentrantLock();\n final Condition notEmpty = lock.newCondition();\n final Condition notFull = lock.newCondition();\n final Deque<String> buffer = new ArrayDeque<>();\n boolean closed = false;\n\n boolean send(String message) throws InterruptedException { /* TODO */ }\n Optional<String> receive() throws InterruptedException { /* TODO */ }\n void close() { /* TODO */ }\n\f(a) [4 marks] State the guarded predicates for send and receive, the state invariants and\nwhich waiting threads close() must notify. Explain why waking just one arbitrary waiter when\nclosing may be incorrect.\n\n(b) [8 marks] Implement all three methods using the supplied fields. Your solution must:\n  Reject null messages. Use interruptible lock acquisition in send and receive.\n  Use guarded condition loops and always release the lock.\n  Preserve FIFO order and prevent insertion after closure.\n  Allow all blocked publishers and consumers to resume when closed, without discarding\n  queued messages.\n\n(c) [3 marks] Explain how to implement the same behaviour using a single intrinsic\nmonitor. Explain why notifyAll may be necessary instead of notify. Describe a possible\nexecution order involving close and send, and state a corresponding test assertion.",
+        "answer": "boolean send(String m)throws InterruptedException{\n Objects.requireNonNull(m);lock.lockInterruptibly();try{while(buffer.size()==3&&!closed)notFull.await();if(closed)return false;buffer.addLast(m);notEmpty.signal();return true;}finally{lock.unlock();}}\nOptional<String> receive()throws InterruptedException{lock.lockInterruptibly();try{while(buffer.isEmpty()&&!closed)notEmpty.await();if(buffer.isEmpty())return Optional.empty();String m=buffer.removeFirst();notFull.signal();return Optional.of(m);}finally{lock.unlock();}}\nvoid close(){lock.lock();try{if(!closed){closed=true;notEmpty.signalAll();notFull.signalAll();}}finally{lock.unlock();}}\nInvariant: 0<=size<=3, FIFO, no insertion after closure. Both waiter sets wake. Monitor alternative uses synchronized, while/wait, notifyAll. Test blocked sender returns false and queued messages drain."
+      },
+      {
+        "n": 5,
+        "marks": 10,
+        "text": "Reading and updating a shared symbol table\n\nA shared symbol table uses a ReentrantReadWriteLock named rw and a\nHashMap<String,Integer> named symbols.\n  All access to the table uses rw. Entries are never removed.\n  build(key) is a short operation, returns a non-null value on normal completion and does\n  not access the table.\n\n Integer resolve(String key) {\n     rw.readLock().lock();\n     try {\n         Integer v = symbols.get(key);\n         if (v != null) return v;\n         rw.writeLock().lock();\n         try { v = build(key); symbols.put(key, v); return v; }\n         finally { rw.writeLock().unlock(); }\n     } finally { rw.readLock().unlock(); }\n }\n\n\n(a) [3 marks] Explain why even one thread may stop making progress when the requested\nkey is not in the table. Explain why a fair lock does not solve this problem.\n(b) [5 marks] Rewrite resolve using the supplied locks. Your solution must:\n  Allow multiple threads to read existing entries concurrently.\n  Build a value only once for a key that is not already stored, assuming build completes\n  normally.\n  Avoid holding a read lock while acquiring the write lock.\n(c) [2 marks] Explain why a second lookup is necessary after releasing the read lock. State\none test assertion for the case where multiple threads look for the same absent key.",
+        "answer": "Read-to-write upgrade waits for own read lock. Fairness cannot fix it.\nInteger resolve(String key){rw.readLock().lock();try{Integer v=symbols.get(key);if(v!=null)return v;}finally{rw.readLock().unlock();}rw.writeLock().lock();try{Integer v=symbols.get(key);if(v==null){v=build(key);symbols.put(key,v);}return v;}finally{rw.writeLock().unlock();}}\nSecond lookup handles intervening insertion. Assert build once."
+      },
+      {
+        "n": 6,
+        "marks": 15,
+        "text": "Reaching agreement between asynchronous tasks\n\nFive independent replicas each return an immutable String or throw Exception. A result is\nvalid if it is non-null and not blank.\n  A decision requires matching valid results from two different replicas. Return the first\n  value that receives two matching results, in the order completed results are retrieved. If\n  no value qualifies, return Optional.empty().\n  The caller owns the executor. The total time budget is 900 ms, starting before submission.\n  The five replica names are distinct. Task submission normally completes quickly but may\n  throw RejectedExecutionException.\n\f Optional<String> decide(List<String> replicas, ExecutorService pool)\n         throws InterruptedException {\n     long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(900);\n     var done = new ExecutorCompletionService<String>(pool);\n     List<Future<String>> tasks = new ArrayList<>();\n     // TODO: submit query(name), then resolve the decision and clean up\n }\n\n\n(a) [4 marks] Explain how retrieving futures in submission order can delay agreement.\nChoose a suitable executor for blocking I/O and explain why. Explain why one successful\nresult is not enough.\n(b) [8 marks] Complete the TODO. Your solution must:\n  Count votes only from completed, distinct tasks. Ignore invalid, failed or cancelled results.\n  Retrieve results in completion order using the remaining time. Stop early if no value can\n  still receive two matching results, even if some tasks remain.\n  Return Optional.empty() if time expires or submission is rejected. Propagate\n  interruption.\n  Cancel outstanding tasks on every exit, including when only some tasks were submitted.\n  Do not shut down pool.\n\n(c) [3 marks] Explain the limits of cancellation and one safeguard for an external service.\nDescribe a test with a controlled execution order. In the test, a replica submitted later\nproduces the result needed for agreement while an earlier replica is still blocked.",
+        "answer": "Optional<String> decide(List<String> replicas,ExecutorService pool)throws InterruptedException{\n long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(900);var done=new ExecutorCompletionService<String>(pool);List<Future<String>> tasks=new ArrayList<>();Map<String,Integer> votes=new HashMap<>();\n try{for(String name:replicas){if(end-System.nanoTime()<=0)return Optional.empty();tasks.add(done.submit(()->query(name)));}int left=tasks.size(),best=0;while(left>0&&best+left>=2){long rem=end-System.nanoTime();if(rem<=0)return Optional.empty();var f=done.poll(rem,TimeUnit.NANOSECONDS);if(f==null)return Optional.empty();left--;try{String v=f.get();if(v!=null&&!v.isBlank()){int n=votes.merge(v,1,Integer::sum);if(n==2)return Optional.of(v);best=Math.max(best,n);}}catch(ExecutionException|CancellationException ignored){}}return Optional.empty();}catch(RejectedExecutionException e){return Optional.empty();}finally{for(var f:tasks)if(!f.isDone())f.cancel(true);}}\nCompletion order avoids slow first task. Virtual threads suit blocking I/O. Cancellation cooperative; use external service timeouts. Test two later replicas agree while first blocked."
+      },
+      {
+        "n": 7,
+        "marks": 15,
+        "text": "Coordinating a dynamically discovered batch of tasks\n\nA coordinator discovers an unknown number of independent tasks. Each worker prepares a\nlocal result and waits until discovery is finished and all registered tasks have prepared their\nresults. Only then may workers publish.\n  The coordinator alone registers parties. It initially keeps registration open.\n  The supplied executor can run enough tasks at the same time for all accepted tasks to\n  reach the waiting point. All accepted tasks will start if the caller follows this requirement.\n  discover() returns a finite iterable of task IDs or throws RuntimeException.\n  prepare(id) and publish(id, value) may throw RuntimeException; both finish in\n  finite time.\n\n final Phaser phase = new Phaser(1);\n final AtomicBoolean failed = new AtomicBoolean(false);\n final Queue<Future<?>> jobs = new ConcurrentLinkedQueue<>();\n\n void launch(ExecutorService pool) { /* TODO */ }\n void runJob(String id) { /* TODO */ }\n\n\n(a) [4 marks] Explain the risks of starting with a zero-party Phaser or registering tasks only\ninside each worker. Explain the role of the coordinator’s initial party and the party for each\nworker.\n\n(b) [8 marks] Implement launch and runJob. Your solution must:\n  Register each worker before submitting it. Keep the accepted futures. When discovery\n  ends, deregister the coordinator exactly once.\n  On discovery failure, submission rejection or a worker RuntimeException, record failure\n  and force termination to release waiters.\n  If a failure terminates the Phaser and releases waiting workers, those workers must not\n  publish. Deregister workers after successful publication.\n  Handle failed submission without leaving other workers waiting for a worker that will\n  never start. Do not shut down the supplied executor.\n(c) [3 marks] Explain how the coordinator can confirm overall success after launch,\nincluding detecting failure during publication. Compare this approach with a fixed-party\nCyclicBarrier. State one controlled test assertion for a task discovered late.",
+        "answer": "void fail(){failed.set(true);phase.forceTermination();}\nvoid launch(ExecutorService pool){try{for(String id:discover()){if(failed.get())break;phase.register();try{jobs.add(pool.submit(()->runJob(id)));}catch(RejectedExecutionException e){fail();break;}}}catch(RuntimeException e){fail();}finally{phase.arriveAndDeregister();}}\nvoid runJob(String id){try{var v=prepare(id);int p=phase.arriveAndAwaitAdvance();if(p<0||failed.get())return;publish(id,v);phase.arriveAndDeregister();}catch(RuntimeException e){fail();throw e;}}\nCoordinator initial party prevents early advance. Register before submission. Inspect all accepted futures and failed flag. Fixed barrier cannot accommodate unknown parties. Assert late preparation precedes publication. Already-started publications cannot be rolled back."
+      },
+      {
+        "n": 8,
+        "marks": 15,
+        "text": "Reserving two types of resources\n\nA rendering service needs one CPU permit and two memory permits for each render.\n  All callers acquire resources in the same order. No other code acquires these semaphores.\n  Use one total timeout to acquire both resources, not a separate timeout for each.\n  Rendering itself is not subject to this timeout.\n  A zero timeout allows only immediate acquisition attempts. render() may throw\n  RuntimeException.\n\f final Semaphore cpu = new Semaphore(4, true);\n final Semaphore memory = new Semaphore(6, true);\n\n boolean process(long timeoutMs) throws InterruptedException {\n     // TODO\n }\n\n\n(a) [4 marks] A developer acquires CPU first, then memory, but returns immediately if\nmemory acquisition fails. Explain two distinct ways in which permits could be lost or restored\nincorrectly. Explain why fairness does not fix permit accounting and why different acquisition\norders are dangerous.\n(b) [8 marks] Implement process. Your solution must:\n  Reject a negative timeout. Use one total time budget based on a monotonic clock. Allow\n  acquisition to be interrupted.\n  Acquire both memory permits in one atomic operation. Render only after obtaining all\n  required permits.\n  For a positive timeout, do not start rendering after the admission deadline has expired.\n  Release only acquired permits, exactly once, on every return, interruption or exception\n  path.\n  Return true only if rendering finishes normally; return false if admission times out.\n\n(c) [3 marks] Design a test that controls the execution order so that acquisition fails after\nthe first resource is obtained. State assertions for permit restoration and the maximum\nnumber of simultaneous renders.",
+        "answer": "boolean process(long ms)throws InterruptedException{if(ms<0)throw new IllegalArgumentException();long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(ms);boolean c=false,m=false;try{c=cpu.tryAcquire(1,Math.max(0,end-System.nanoTime()),TimeUnit.NANOSECONDS);if(!c)return false;m=memory.tryAcquire(2,Math.max(0,end-System.nanoTime()),TimeUnit.NANOSECONDS);if(!m)return false;if(ms>0&&end-System.nanoTime()<=0)return false;render();return true;}finally{if(m)memory.release(2);if(c)cpu.release();}}\nAvoid leaked CPU or inflated memory permits. Consistent order avoids circular wait. Exhaust memory and verify CPU restored. Maximum renders min(4,6/2)=3."
+      }
+    ]
+  }
+]
